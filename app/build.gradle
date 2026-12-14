@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'bd.edu.ulab.library'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "bd.edu.ulab.library"
+        minSdk 24
+        targetSdk 34
+        versionCode 20
+        versionName "2.9"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // the app page is a large HTML file: keep it uncompressed so it opens fast
+    androidResources {
+        noCompress 'html'
+    }
+}
