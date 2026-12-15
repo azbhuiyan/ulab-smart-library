@@ -4,13 +4,19 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -20,7 +26,9 @@ import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -28,6 +36,13 @@ import android.webkit.WebViewClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Set;
@@ -42,6 +57,15 @@ import java.util.Set;
 public class MainActivity extends Activity {
 
     private static final String HOME = "file:///android_asset/index.html";
+    /** v143: the app page is read from GitHub Pages, so updates reach every phone without a new APK; the copy inside the APK is used offline */
+    private static final String APP_BASE = "https://azbhuiyan.github.io/ulab-smart-library/";
+    private static final String APP_URL = APP_BASE + "app/src/main/assets/index.html";
+    private static final String UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 ULABSmartLibrary";
+    private volatile String pageUrl = "";
+    private boolean usingLocal = false;
+    private boolean pageLoaded = false;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private SharedPreferences prefs;
     private static final int REQ_MIC = 701;
 
     private WebView web;
@@ -71,14 +95,39 @@ public class MainActivity extends Activity {
         allowWebReads(s);
 
         web.addJavascriptInterface(new VoiceBridge(), "ULABVoice");
+        prefs = getSharedPreferences("ulab", Context.MODE_PRIVATE);
+        web.addJavascriptInterface(new NetBridge(), "ULABNet");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                if (url.startsWith("file:")) return false;
+                if (url.startsWith("file:") || url.startsWith(APP_BASE)) return false;
                 openOutside(url);
                 return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                pageUrl = url == null ? "" : url;
+                pageLoaded = false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageUrl = url == null ? "" : url;
+                pageLoaded = true;
+            }
+
+            /* the online page could not be opened: use the copy inside the app */
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) useLocal();
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) useLocal();
             }
         });
 
@@ -130,7 +179,28 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(HOME);
+        else if (online()) {
+            web.loadUrl(APP_URL);
+            // a very slow connection: after 20 seconds open the copy inside the app instead
+            ui.postDelayed(() -> { if (!pageLoaded && pageUrl.startsWith(APP_BASE)) useLocal(); }, 20000);
+        } else useLocal();
+    }
+
+    private void useLocal() {
+        if (usingLocal || web == null) return;
+        usingLocal = true;
+        ui.post(() -> { if (web != null) { web.stopLoading(); web.loadUrl(HOME); } });
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean online() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected();
+        } catch (Exception e) {
+            return true;
+        }
     }
 
     /** lets the page read the library website's News, Events and Time Schedule pages directly */
@@ -401,6 +471,106 @@ public class MainActivity extends Activity {
         public void stopSpeaking() {
             runOnUiThread(() -> { if (tts != null) tts.stop(); });
         }
+    }
+
+    // ---------------- v143: window.ULABNet — web reads and a small store for the page ----------------
+
+    private class NetBridge {
+
+        private boolean trusted() {
+            String u = pageUrl;
+            return u.startsWith("file:///android_asset/") || u.startsWith(APP_BASE);
+        }
+
+        /** read a web address from the phone itself (no browser cross-site blocking); the answer goes to window.__ulabNetCb(id, status, text) */
+        @JavascriptInterface
+        public void request(final int id, final String url, final String method, final String body, final String contentType) {
+            if (!trusted() || url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
+                js("window.__ulabNetCb&&window.__ulabNetCb(" + id + ",0,'')");
+                return;
+            }
+            new Thread(() -> {
+                int status = 0;
+                String text = "";
+                try {
+                    String u = url;
+                    String m = (method == null || method.isEmpty()) ? "GET" : method.toUpperCase(Locale.ROOT);
+                    String b = body;
+                    for (int hop = 0; hop < 6; hop++) {
+                        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+                        c.setInstanceFollowRedirects(false);
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(25000);
+                        c.setRequestProperty("User-Agent", UA);
+                        c.setRequestProperty("Accept", "*/*");
+                        c.setRequestMethod(m);
+                        if ("POST".equals(m)) {
+                            byte[] data = (b == null ? "" : b).getBytes(StandardCharsets.UTF_8);
+                            c.setDoOutput(true);
+                            c.setRequestProperty("Content-Type", (contentType == null || contentType.isEmpty()) ? "text/plain;charset=utf-8" : contentType);
+                            c.setFixedLengthStreamingMode(data.length);
+                            try (OutputStream os = c.getOutputStream()) { os.write(data); }
+                        }
+                        int code = c.getResponseCode();
+                        if (code >= 300 && code < 400) {
+                            String loc = c.getHeaderField("Location");
+                            c.disconnect();
+                            if (loc == null) break;
+                            u = new URL(new URL(u), loc).toString();
+                            if (code != 307 && code != 308) { m = "GET"; b = null; }
+                            continue;
+                        }
+                        status = code;
+                        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                        text = in == null ? "" : readAll(in, charsetOf(c.getContentType()));
+                        c.disconnect();
+                        break;
+                    }
+                } catch (Exception e) {
+                    status = 0;
+                    text = "";
+                }
+                js("window.__ulabNetCb&&window.__ulabNetCb(" + id + "," + status + "," + JSONObject.quote(text) + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public String getItem(String key) {
+            return trusted() && key != null ? prefs.getString(key, "") : "";
+        }
+
+        @JavascriptInterface
+        public void setItem(String key, String value) {
+            if (!trusted() || key == null) return;
+            if (value == null || value.isEmpty()) prefs.edit().remove(key).apply();
+            else prefs.edit().putString(key, value).apply();
+        }
+    }
+
+    private static Charset charsetOf(String contentType) {
+        try {
+            if (contentType != null) {
+                for (String part : contentType.split(";")) {
+                    String p = part.trim();
+                    if (p.toLowerCase(Locale.ROOT).startsWith("charset=")) return Charset.forName(p.substring(8).replace("\"", "").trim());
+                }
+            }
+        } catch (Exception ignored) { }
+        return StandardCharsets.UTF_8;
+    }
+
+    private static String readAll(InputStream in, Charset cs) throws java.io.IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        long total = 0;
+        while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+            total += n;
+            if (total > 8 * 1024 * 1024) break;
+        }
+        in.close();
+        return new String(out.toByteArray(), cs);
     }
 
     @Override

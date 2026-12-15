@@ -46,3 +46,30 @@ keystore ফাইল আর পাসওয়ার্ড নিরাপদ�
 - minSdk 24 (Android 7.0 থেকে) · targetSdk 34
 - অনুমতি: Internet, Microphone
 - কোড: `app/src/main/java/bd/edu/ulab/library/MainActivity.java`
+
+
+## সংস্করণ 3.0: ওয়েবসাইটের সাথে মিল, অনলাইন আপডেট আর লগইন
+
+### ১. GitHub Pages চালু করা (একবারই)
+1. repository-তে **Settings** → বাঁ দিকে **Pages**।
+2. **Source**: *Deploy from a branch*; **Branch**: `main`, ফোল্ডার `/ (root)` → **Save**।
+3. ২–৩ মিনিট পর এই ঠিকানায় অ্যাপটি খুলবে:
+   `https://azbhuiyan.github.io/ulab-smart-library/app/src/main/assets/index.html`
+4. এরপর থেকে `app/src/main/assets/index.html` ফাইলটি GitHub-এ বদলালেই (প্রায় ১০ মিনিটের মধ্যে) সবার ফোনের অ্যাপে নতুনটা চলে যাবে। নতুন APK লাগবে না।
+   ইন্টারনেট না থাকলে APK-এর ভেতরের কপি খোলে।
+
+### ২. লগইনের Google Sheet (একবারই)
+1. লাইব্রেরির Google অ্যাকাউন্টে নতুন একটা Google Sheet খুলুন (নাম: *ULAB Smart Library Users*)।
+2. **Extensions → Apps Script**। যে লেখা আছে মুছে `signin/Code.gs` ফাইলের পুরো লেখা বসান → 💾 Save।
+3. উপরে ফাংশনের তালিকা থেকে **setup** বেছে **Run** চাপুন → অনুমতি চাইলে **Review permissions → অ্যাকাউন্ট বেছে → Advanced → Go to … → Allow**। Sheet-এ *Users* আর *Settings* নামে দুটো পাতা তৈরি হবে।
+4. **Deploy → New deployment** → ⚙ থেকে **Web app** →
+   *Execute as*: **Me**, *Who has access*: **Anyone** → **Deploy**।
+5. যে **Web app URL** (…/exec দিয়ে শেষ) দেখাবে, সেটা কপি করে আমাকে পাঠান। অথবা নিজে `index.html`-এ `const AUTH_URL="";` খুঁজে দুই উদ্ধৃতিচিহ্নের মাঝে বসিয়ে দিন।
+   ঠিকানা বসানোর আগে পর্যন্ত অ্যাপ লগইন ছাড়াই খোলে।
+
+### ৩. লগইন পরিচালনা (Users পাতায়)
+- কেউ প্রথমবার ঢুকলে তার ইমেইল নিজে থেকেই তালিকায় যোগ হয়।
+- **কাউকে বন্ধ করতে**: Status ঘরে `blocked` লিখুন (খুলতে আবার `active`)।
+- **পাসওয়ার্ড রিসেট**: ঐ ব্যক্তির *Password* ঘরটা খালি করে দিন → আবার 123456 দিয়ে ঢুকবে।
+- **শুধু নির্দিষ্ট তালিকার লোক**: *Settings* পাতায় `ALLOW_ANY_ULAB_EMAIL`-এর পাশে `NO` লিখুন, আর *Users* পাতায় অনুমোদিত ইমেইলগুলো (একটা করে লাইনে, Status = active) লিখে দিন।
+- পাসওয়ার্ড কখনো লেখা হিসেবে রাখা হয় না, শুধু একটা গোপন ছাপ (hash) থাকে। *Password* ঘরে নিজে কিছু লিখবেন না।

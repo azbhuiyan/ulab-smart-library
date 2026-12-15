@@ -1,5 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" class="sp-on"><head><meta charset="utf-8">
+<script>
+/* v143: inside the Android app, web reads go through the phone itself (no browser blocking, no public relays) */
+(function(){var N=window.ULABNet;if(!N||!N.request||!window.fetch)return;var of=window.fetch.bind(window),n=0,P={};
+window.__ulabNetCb=function(id,status,body){var p=P[id];if(!p)return;delete P[id];p(status,body)};
+window.fetch=function(input,init){init=init||{};var url=typeof input=="string"?input:(input&&input.url)||"";if(!/^https?:/i.test(url))return of(input,init);
+ return new Promise(function(res,rej){var id=++n;P[id]=function(st,body){if(!st)rej(new TypeError("Network request failed"));else res(new Response(body,{status:st<200||st>599?502:st,headers:{"Content-Type":"text/plain;charset=utf-8"}}))};
+  if(init.signal){if(init.signal.aborted){delete P[id];return rej(new DOMException("Aborted","AbortError"))}init.signal.addEventListener("abort",function(){if(P[id]){delete P[id];rej(new DOMException("Aborted","AbortError"))}})}
+  var h=init.headers||{},ct=(h.get?h.get("Content-Type"):(h["Content-Type"]||h["content-type"]))||"";
+  try{N.request(id,url,String(init.method||"GET").toUpperCase(),typeof init.body=="string"?init.body:"",ct)}catch(e){delete P[id];of(input,init).then(res,rej)}})}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ULAB Library</title>
 <style>
@@ -699,6 +709,32 @@ header .hrb .ib .badge{top:-3px!important;right:-3px!important;min-width:16px;he
 .ct .cdt{display:inline-flex;margin-top:3px;padding:1.5px 6px;border-radius:3px;background:linear-gradient(#cfd9ea,#eef3fb);border:1px solid #8796b3;
  box-shadow:inset 0 2px 3px #0007,inset 0 -1px 1px #fff9,0 1px 0 #fffc;color:#0b1a3a;font-weight:800;letter-spacing:.3px;line-height:1.2}
 </style>
+<style id="v143">
+/* v143: service pages from the website — plain text rows and section cards without a title */
+.lk.lkx{display:block;font-weight:400;line-height:1.45}
+.lk.lkx span::before{content:none}
+.lk.lkx b{font-weight:700}
+.lvn{font-size:11.5px!important}
+/* v143: sign-in screen */
+html.lgon,html.lgon body{overflow:hidden}
+#lgw{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;
+ background:radial-gradient(120% 80% at 50% 0%,#1d4fc4 0%,#0b2e82 45%,#06153f 100%)}
+#lgw .lgc{position:relative;width:100%;max-width:380px;background:#ffffff;border-radius:22px;padding:26px 22px 18px;box-shadow:0 18px 50px #0008;text-align:center;color:#0b1a3a}
+#lgw .lgo{height:46px;max-width:82%;object-fit:contain;margin:4px auto 8px;display:block;box-sizing:content-box;padding:8px 14px;border-radius:14px;background:linear-gradient(180deg,#1d4fc4,#0b2e82);box-shadow:0 4px 12px #0b2e8240}
+#lgw h1{font-size:21px;letter-spacing:1px;margin:6px 0 4px;color:#0b2e82}
+#lgw .lgs{margin:0 0 16px;color:#46557a;font-size:14px;line-height:1.4}
+#lgw input{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #b8c6e3;border-radius:12px;padding:0 14px;font-size:16px;margin:0 0 10px;background:#f7f9fe;color:#0b1a3a}
+#lgw input:focus{outline:none;border-color:#1246b0;background:#fff;box-shadow:0 0 0 3px #1246b033}
+#lgw .lgf{position:relative}#lgw .lgf input{padding-right:46px}
+#lgw .lgeye{position:absolute;right:6px;top:5px;width:36px;height:36px;border:0;background:none;color:#46557a;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#lgw .lgm{min-height:18px;margin:2px 0 8px;color:#c81e2e;font-size:13.5px;font-weight:600}
+#lgw .lgsub{width:100%;height:48px;border:0;border-radius:24px;color:#fff;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#2e6be0,#0b2e82 60%,#06205f);box-shadow:0 4px 12px #0b2e8255}
+#lgw .lgsub:disabled{opacity:.7}
+#lgw .lgk{margin-top:10px;border:0;background:none;color:#1246b0;font-weight:700;font-size:14px;cursor:pointer;padding:6px}
+#lgw .lgh{margin:14px 0 2px;font-size:12.5px;color:#5a678a;line-height:1.5}#lgw .lgh a{color:#1246b0;font-weight:700}
+#lgw .lgl{position:absolute;right:12px;top:12px;height:26px;padding:0 10px;border-radius:13px;border:0;color:#fff;font-weight:700;font-size:12px;cursor:pointer;background:linear-gradient(180deg,#3f7ff0,#0b2e82)}
+.lgt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99991;background:#0b2e82;color:#fff;padding:10px 16px;border-radius:20px;font-weight:700;box-shadow:0 6px 18px #0006}
+</style>
 </head><body>
 <!-- ===== Part 1: Splash ===== -->
 <div id="splash">
@@ -1065,9 +1101,11 @@ function freshPage(s,D,c){D=D||FRESH;c=c||"#60a5fa";let t=null;try{t=today()}cat
  return`<div class="pg"><div class="top"><button class="back" onclick="draw('home')" aria-label="Go back">← Back</button><h2>${s.n}</h2></div><div class="card" style="border-top:5px solid ${c}"><div class="big">${s.i}</div><p style="text-align:center;margin:6px 0 0">${D.intro}</p></div>${fac}${cards}</div>`}
 function svc(){const s=SV[st.sv],k=col(s);let b="";if(s.x=="fresh")return freshPage(s);if(s.x=="alum")return freshPage(s,ALUM,"#1e3a8a");
  if(s.x=="time"){const d=new Date();b+=`<div class="card"><h3 style="margin-top:0">Regular schedule</h3><table>${[0,1,2,3,4,5,6].map(i=>{const h=CONFIG.schedule.regular[i];return`<tr class="${i==d.getDay()?"tr":""}"><td>${DN[i]}</td><td>${h?f12(h[0])+" – "+f12(h[1]):"Closed"}</td></tr>`}).join("")}</table></div><div class="card"><h3 style="margin-top:0">Holidays &amp; special schedules</h3>${Object.entries(CONFIG.schedule.special).map(([k,v])=>`<p><b>${k}</b> — ${v.h?f12(v.h[0])+" – "+f12(v.h[1]):"Closed"}<br>${v.note||""}</p>`).join("")||"No special schedule."}</div>`}
- const V=VIEWS[s.id];if(V){b+=(V.sections||[]).map(sec=>`<div class="card"><h3 style="margin-top:0">${sec.t}</h3>${(sec.items||[]).map(it=>((it=it.u||!sec.u?it:Object.assign({},it,{u:sec.u})).u?`<a class="lk${it.sub?" lkh":""}" href="${it.u}" ${/^(tel|mailto):/.test(it.u)?"":'target="_blank" rel="noopener"'}><span>${it.l}</span><b>↗</b></a>`:`<div class="lk${it.sub?" lkh":""}"><span>${it.l}</span>${it.soon?'<b class="sb2">Coming soon</b>':""}</div>`)+(it.sub?`<div class="subl">${it.sub.map(x=>x.u&&(typeof normU!="function"||normU(x.u)!==normU(it.u))?`<a class="lk" href="${x.u}" target="_blank" rel="noopener"><span>${x.l}</span><b>↗</b></a>`:`<div class="lk"><span>${x.l}</span>${x.soon?'<b class="sb2">Coming soon</b>':""}</div>`).join("")}</div>`:"")).join("")}</div>`).join("")}
+ const LVv=(typeof liveView=="function")?liveView(s.id):null,V=LVv||VIEWS[s.id];if(V){b+=(V.sections||[]).map(sec=>`<div class="card">${sec.t?`<h3 style="margin-top:0">${sec.t}</h3>`:""}${(sec.items||[]).map(it=>((it=it.u||!sec.u?it:Object.assign({},it,{u:sec.u})).u?`<a class="lk${it.sub?" lkh":""}" href="${it.u}" ${/^(tel|mailto):/.test(it.u)?"":'target="_blank" rel="noopener"'}><span>${it.l}</span><b>↗</b></a>`:`<div class="lk${it.sub?" lkh":""}${it.x?" lkx":""}"><span>${it.l}</span>${it.soon?'<b class="sb2">Coming soon</b>':""}</div>`)+(it.sub?`<div class="subl">${it.sub.map(x=>x.u&&(typeof normU!="function"||normU(x.u)!==normU(it.u))?`<a class="lk" href="${x.u}" target="_blank" rel="noopener"><span>${x.l}</span><b>↗</b></a>`:`<div class="lk"><span>${x.l}</span>${x.soon?'<b class="sb2">Coming soon</b>':""}</div>`).join("")}</div>`:"")).join("")}</div>`).join("")}
+ if(LVv){const a=liveAt(s.id),d=new Date(a),bn=(document.documentElement.lang||"").startsWith("bn"),hh=d.getHours()%12||12,mm=String(d.getMinutes()).padStart(2,"0"),bd=x=>String(x).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]);
+  b+=`<p class="sl2 lvn">${bn?"লাইব্রেরি ওয়েবসাইট থেকে হালনাগাদ · "+bd(d.getDate())+"/"+bd(d.getMonth()+1)+", "+bd(hh)+":"+bd(mm)+(d.getHours()<12?" AM":" PM"):"Up to date with the library website · "+d.getDate()+"/"+(d.getMonth()+1)+", "+hh+":"+mm+(d.getHours()<12?" AM":" PM")}</p>`}
  if(V)b+='<p class="sl2" style="font-size:12px">Tap the title or any link to open it on the library website.</p>';b+=s.u?`<a class="cta" href="${s.u}" target="_blank" rel="noopener">Open on Library Website ↗</a>`:"";
- return`<div class="pg"><div class="top"><button class="back" onclick="draw(st.ci!=null&&st.from=='cat'?'cat':'home')" aria-label="Go back">← Back</button><h2>${s.u?`<a href="${s.u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${s.n} <small>↗</small></a>`:s.n}</h2></div><div class="card" style="border-top:5px solid ${k}"><div class="big">${s.i}</div><p style="text-align:center;margin:6px 0 0">${(VIEWS[s.id]&&VIEWS[s.id].intro)||s.d}</p></div>${b}</div>`}
+ return`<div class="pg"><div class="top"><button class="back" onclick="draw(st.ci!=null&&st.from=='cat'?'cat':'home')" aria-label="Go back">← Back</button><h2>${s.u?`<a href="${s.u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${s.n} <small>↗</small></a>`:s.n}</h2></div><div class="card" style="border-top:5px solid ${k}"><div class="big">${s.i}</div><p style="text-align:center;margin:6px 0 0">${LVv?(LVv.intro||s.d):((VIEWS[s.id]&&VIEWS[s.id].intro)||s.d)}</p></div>${b}</div>`}
 function srchText(s){const V=VIEWS[s.id];if(!V)return"";let x=V.intro||"";(V.sections||[]).forEach(sec=>{x+=" "+(sec.t||"");(sec.items||[]).forEach(it=>{x+=" "+(it.l||"");(it.sub||[]).forEach(z=>x+=" "+(z.l||""))})});return x.toLowerCase()}
 function srank(s,q){if(!q)return[1,""];const n=s.n.toLowerCase(),d=(s.d||"").toLowerCase(),esc=q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),wb=new RegExp("(^|[^a-z0-9])"+esc),ww=new RegExp("(^|[^a-z0-9])"+esc+"($|[^a-z0-9])"),W=q.split(/\s+/).filter(Boolean);
  if(n==q)return[100,"Exact match"];if(n.startsWith(q))return[90,"Name starts with"];if(ww.test(n))return[85,"Word in name"];if(wb.test(n))return[80,"In name"];if(n.includes(q))return[70,"In name"];
@@ -1115,7 +1153,7 @@ $("#bell").onclick=()=>{const L=news();pop("🔔 Website Updates",L.map(x=>`<div
 window.mn=f=>{document.querySelector(".pop")?.remove();f()};
 $("#menu").onclick=()=>{const r=(l,a,y)=>`<div class="row" style="${y==null?"border-color:#1246b0":`border-color:#1246b0;background:linear-gradient(180deg,${ymix("#f5f9ff","#a9c6f7",y/5)},${ymix("#e6efff","#7ea8ee",y/5)});color:#0a2470`}" onclick="mn(()=>{${a}})"><b style="flex:1">${l}</b>›</div>`;
  pop("☰ Menu",r("🏠 Home","nv('home')",0)+r("◔ Category Based","nv('cats')",1)+r("▦ All Services","st.tab='all';st.nav='home';draw('home')",2)+r("🔍 Search","nv('srch')",4)+r("👤 My Account","nv('acct')",5)+
- CATS.map((k,i)=>`<details class="mn"><summary style="color:${ymix("#3b82f6","#0a2470",i/6)}">${k.i} ${i+1}. ${k.n}</summary>${SV.filter(s=>!s.hide&&s.c==i).map(s=>r(s.i+" "+s.n,"openSv("+s.id+")")).join("")}</details>`).join("")+r("⋯ More","nv('more')"))};
+ CATS.map((k,i)=>`<details class="mn"><summary style="color:${ymix("#3b82f6","#0a2470",i/6)}">${k.i} ${i+1}. ${k.n}</summary>${SV.filter(s=>!s.hide&&s.c==i).map(s=>r(s.i+" "+s.n,"openSv("+s.id+")")).join("")}</details>`).join("")+r("⋯ More","nv('more')")+(window.ulabAuth?ulabAuth.menu(r):""))};
 function pop(t,h){const d=document.createElement("div");d.className="pop";d.onclick=e=>{if(e.target==d)d.remove()};d.innerHTML=`<div><h2>${t}</h2><br>${h}</div>`;document.body.appendChild(d)}
 setInterval(tick,60000);setInterval(clk,1000);
 (()=>{let el=null;const set=(e,ev)=>{const r=e.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;e.style.setProperty("--ry",(x*30)+"deg");e.style.setProperty("--rx",(-y*30)+"deg")};
@@ -2037,4 +2075,138 @@ new MutationObserver(()=>{last="";setTimeout(tick,60)}).observe(document.documen
 const D=window.draw;if(typeof D=="function")window.draw=draw=function(){const r=D.apply(this,arguments);last="";setTimeout(tick,30);return r};
 setTimeout(tick,50)})();
 </script>
+<script>
+/* v143: every service page shows the library website's current content in the app's own design.
+   The page is read again each time it is opened (at most every 5 minutes); the last good copy is kept for offline use;
+   if the website cannot be read, the app's built-in text is shown. */
+/* v143: turn a library-website page into the app's page format {intro, sections:[{t, items:[{l,u,sub,p}]}]} */
+function liveFromHtml(html,base){
+ const d=new DOMParser().parseFromString(html,"text/html");
+ const root=d.querySelector("article .body .field-items")||d.querySelector("article .field-items")||d.querySelector("article .content")||d.querySelector("article");
+ if(!root)return null;
+ /* Cloudflare hides e-mail addresses in the page source: decode them */
+ const cf=h=>{try{const k=parseInt(h.substr(0,2),16);let o="";for(let i=2;i<h.length;i+=2)o+=String.fromCharCode(parseInt(h.substr(i,2),16)^k);return o}catch(e){return""}};
+ root.querySelectorAll("[data-cfemail]").forEach(e=>{e.replaceWith(d.createTextNode(cf(e.getAttribute("data-cfemail"))))});
+ root.querySelectorAll('a[href*="/cdn-cgi/l/email-protection"]').forEach(a=>{const h=(a.getAttribute("href")||"").split("#")[1];if(h)a.setAttribute("href","mailto:"+cf(h))});
+ root.querySelectorAll("script,style,noscript,iframe,img,svg,form,input,select,textarea,video,audio,object,embed,button").forEach(e=>{if(e.tagName=="BUTTON")e.replaceWith(d.createTextNode(e.textContent));else e.remove()});
+ const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const clean=t=>t.replace(/\u00a0/g," ").replace(/[\u00ad\u200b\u200c\u200d]/g,"").replace(/[ \t\r\n]+/g," ").trim().replace(/^(?:[♦•●▪►➤✓✔■□◆◇❖➢→»*]+|[-–]\s)\s*/,"");
+ const abs=u=>{try{return new URL(u,base).href}catch(e){return u}};
+ const PH=/(?:\+?88[-\s]?)?0?1[3-9]\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/,EM=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+ const BLOCK=/^(P|DIV|LI|TD|TH|H1|H2|H3|H4|H5|H6|UL|OL|TABLE|TBODY|THEAD|TFOOT|TR|BLOCKQUOTE|SECTION|ARTICLE|DL|DT|DD|CENTER|HR|PRE|FIGURE|FIGCAPTION)$/;
+ const secs=[];let cur=null,intro="";
+ const head=t=>{t=t.replace(/[:\s]+$/,"");if(cur&&!cur.items.length&&cur.t){cur.t+=" — "+esc(t);return}if(cur&&!cur.items.length){cur.t=esc(t);return}cur={t:esc(t),items:[]};secs.push(cur)};
+ const push=it=>{if(!it||!it.l)return;if(!cur){cur={t:"",items:[]};secs.push(cur)}if(cur.items.length<150)cur.items.push(it)};
+ /* inline content of one block -> lines (split at <br>), each with its links and its bold start */
+ function lines(el){const out=[];let txt="",links=[],bold="",nb=false;const flush=()=>{const t=clean(txt);if(t)out.push({t,links:links.slice(),bold:clean(bold)});txt="";links=[];bold="";nb=false};
+  (function walk(n,inB){for(const c of n.childNodes){if(c.nodeType==3){const v=c.nodeValue;if(!inB&&clean(v))nb=true;if(inB&&!nb)bold+=v;txt+=v;continue}
+   if(c.nodeType!=1)continue;const tg=c.tagName;if(tg=="BR"){flush();continue}if(BLOCK.test(tg)){flush();continue}
+   if(tg=="A"){const h=(c.getAttribute("href")||"").trim(),lt=clean(c.textContent);if(h&&!/^(javascript:|#)/i.test(h)&&lt)links.push({l:lt,u:/^(mailto|tel):/i.test(h)?h.replace(/\s/g,""):abs(h)})}
+   walk(c,inB||tg=="B"||tg=="STRONG")}})(el,false);flush();return out}
+ const fmt=ln=>{const t=ln.t,b=ln.bold;if(b&&b.length>=t.length-1)return"<b>"+esc(t)+"</b>";if(b&&t.startsWith(b))return"<b>"+esc(b.replace(/[:\s]+$/,""))+":</b> "+esc(t.slice(b.length).replace(/^[\s:–-]+/,""));return esc(t)};
+ /* one paragraph: plain lines stay together as one text row; links, phone numbers and e-mails get their own rows */
+ function para(L,into){const P=into||push;let g=[],glen=0;const fl=()=>{if(g.length){P({l:g.join("<br>"),p:glen>140?1:0,x:1});g=[];glen=0}};
+  L.forEach(ln=>{const t=ln.t;
+   if(ln.links.length==1&&clean(ln.links[0].l).length>=4&&(t.length-clean(ln.links[0].l).length<=30)){fl();P({l:fmt(ln),u:ln.links[0].u});return}
+   if(ln.links.length){g.push(fmt(ln));glen+=t.length;fl();ln.links.forEach(k=>P({l:esc(k.l),u:k.u}));return}
+   if(t.length<90){const p=t.match(PH);if(p){fl();P({l:fmt(ln),u:"tel:"+p[0].replace(/[^\d+]/g,"")});return}const e=t.match(EM);if(e){fl();P({l:fmt(ln),u:"mailto:"+e[0]});return}}
+   if(!intro&&!secs.length&&!into&&t.length>60&&!g.length){intro=t;return}
+   g.push(fmt(ln));glen+=t.length});fl()}
+ function block(el){const tg=el.tagName;
+  if(/^H[1-6]$/.test(tg)){const t=clean(el.textContent);if(!t)return;const as=[...el.querySelectorAll("a[href]")];
+   if(as.length>=2||(as.length==1&&/^(H4|H5|H6)$/.test(tg))){para(lines(el));return}
+   head(t);if(as.length==1)push({l:esc(clean(as[0].textContent)),u:abs(as[0].getAttribute("href"))});return}
+  if(tg=="UL"||tg=="OL"){[...el.children].filter(x=>x.tagName=="LI").forEach(li=>{const sub=[...li.children].find(x=>x.tagName=="UL"||x.tagName=="OL");const own=li.cloneNode(true);[...own.children].forEach(x=>{if(x.tagName=="UL"||x.tagName=="OL")x.remove()});
+    const tmp=[];para(lines(own),x=>tmp.push(x));if(!tmp.length)return;const main=tmp.shift();
+    const subs=tmp;if(sub)[...sub.children].filter(x=>x.tagName=="LI").forEach(s2=>para(lines(s2),x=>subs.push(x)));if(subs.length)main.sub=subs;push(main)});return}
+  if(tg=="TABLE"){el.querySelectorAll(":scope > tbody > tr, :scope > tr, :scope > thead > tr").forEach(tr=>{const cells=[...tr.children];
+    const flat=cells.length>1&&cells.every(c=>!c.querySelector("table,p,div,ul,ol,h1,h2,h3,h4,h5,h6"));
+    if(flat){const L=cells.map(c=>lines(c)).flat();const lk=L.flatMap(x=>x.links);
+      if(lk.length&&lk.length==L.length)lk.forEach(k=>push({l:esc(k.l),u:k.u}));else{const t=L.map(x=>x.t).join(" — ");if(t)para([{t,links:lk.length==1?lk:[],bold:""}])}}
+    else cells.forEach(c=>walk(c))});return}
+  walk(el)}
+ function walk(el){let run=[];const fl=()=>{if(run.length){const w=d.createElement("div");run.forEach(n=>w.appendChild(n.cloneNode(true)));const L=lines(w);
+   if(L.length==1&&!L[0].links.length&&L[0].bold&&L[0].bold.length>=L[0].t.length-1&&L[0].t.length<70)head(L[0].t);else para(L);run=[]}};
+  for(const c of el.childNodes){if(c.nodeType==1&&BLOCK.test(c.tagName)){fl();block(c)}else if(c.nodeType==1||(c.nodeType==3&&clean(c.nodeValue)))run.push(c)}fl()}
+ walk(root);
+ const out=secs.filter(s=>s.items.length);
+ const n=out.reduce((a,s)=>a+s.items.length,0)+(intro?1:0);
+ return{intro:esc(intro),sections:out,n}}
+
+(function(){
+const SKIP=new Set([0,1,5,7,8,9,10,16,17,21,28,33,34,35,38]);
+const ok=s=>s&&!s.hide&&!["fresh","alum","time"].includes(s.x)&&!SKIP.has(s.id)&&s.u&&/^https:\/\/library\.ulab\.edu\.bd\//.test(s.u)&&!/\.(pdf|docx?|xlsx?|pptx?)(\?|$)/i.test(s.u)&&!s.u.includes("#");
+const K=id=>"ulab_live_"+id,LV={};
+function get(id){if(LV[id])return LV[id];try{const c=JSON.parse(localStorage.getItem(K(id))||"null");if(c&&c.v&&c.v.sections){LV[id]=c;return c}}catch(e){}return null}
+window.liveView=id=>{if(!ok(SV[id]))return null;const c=get(id);return c?c.v:null};
+window.liveAt=id=>{const c=get(id);return c?c.at:0};
+let cv="";const busy={};
+async function load(id,force){const s=SV[id];if(!ok(s)||busy[id])return;const c=get(id);if(!force&&c&&Date.now()-c.at<5*60*1000)return;busy[id]=1;
+ try{const t=await feedGet(s.u);if(!t)return;let v=null;try{v=liveFromHtml(t,s.u)}catch(e){}if(!v||v.n<2)return;
+  const was=c?JSON.stringify(c.v):"",nc={v,at:Date.now()};LV[id]=nc;try{localStorage.setItem(K(id),JSON.stringify(nc))}catch(e){}
+  if(st.sv===id&&cv=="svc"&&was!==JSON.stringify(v)){const y=scrollY;draw("svc");scrollTo(0,y)}}finally{busy[id]=0}}
+window.liveLoad=load;
+const D=window.draw;if(typeof D=="function")window.draw=draw=function(p){const r=D.apply(this,arguments);cv=p;if(p=="svc")setTimeout(()=>load(st.sv),40);return r};
+})();
+</script>
+<script>
+/* v143: sign-in for ULAB users. Accounts live in the library's Google Sheet (Apps Script web app below).
+   Username = the user's ULAB e-mail (…@ulab.edu.bd); first password = the library's default; users change it themselves.
+   While AUTH_URL is empty the app opens without sign-in. */
+const AUTH_URL="";
+(function(){
+if(!AUTH_URL)return;
+const SK="ulab_session",DOM="@ulab.edu.bd";
+const N=()=>window.ULABNet&&ULABNet.getItem?ULABNet:null;
+const store={get(){try{const n=N();const t=(n&&n.getItem(SK))||localStorage.getItem(SK);return t?JSON.parse(t):null}catch(e){return null}},
+ set(v){const t=v?JSON.stringify(v):"";try{const n=N();if(n)n.setItem(SK,t)}catch(e){}try{v?localStorage.setItem(SK,t):localStorage.removeItem(SK)}catch(e){}}};
+const bn=()=>(document.documentElement.lang||"").startsWith("bn"),T=(e,b)=>bn()?b:e;
+const ERR={bad_email:["Please use your ULAB e-mail address (…@ulab.edu.bd).","আপনার ইউল্যাব ইমেইল দিন (…@ulab.edu.bd)।"],
+ wrong:["E-mail or password is not correct.","ইমেইল বা পাসওয়ার্ড ঠিক নেই।"],
+ blocked:["This account is turned off. Please contact the library.","এই অ্যাকাউন্টটি বন্ধ আছে। লাইব্রেরিতে যোগাযোগ করুন।"],
+ not_allowed:["This e-mail is not registered for the app. Please contact the library.","এই ইমেইলটি অ্যাপের জন্য নিবন্ধিত নয়। লাইব্রেরিতে যোগাযোগ করুন।"],
+ locked:["Too many wrong tries. Please try again after 15 minutes.","অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"],
+ weak:["The new password must have at least 6 characters and must not be the default password.","নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে, আর সাধারণ (ডিফল্ট) পাসওয়ার্ড হতে পারবে না।"],
+ nomatch:["The two new passwords do not match.","নতুন পাসওয়ার্ড দুটি মিলছে না।"],
+ expired:["Please sign in again.","আবার লগইন করুন।"],
+ network:["No internet connection. Please connect and try again.","ইন্টারনেট সংযোগ নেই। সংযোগ দিয়ে আবার চেষ্টা করুন।"],
+ bad_request:["Something went wrong. Please try again.","কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।"]};
+const em=k=>{const x=ERR[k]||ERR.bad_request;return bn()?x[1]:x[0]};
+async function call(o){const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);try{const r=await fetch(AUTH_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:c.signal});const t=await r.text();return JSON.parse(t)}catch(e){return{ok:false,error:"network"}}finally{clearTimeout(to)}}
+const logo=()=>{const i=document.querySelector("header .brand img");return i?i.src:""};
+const eye='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+function pw(id,ph,ac){return`<div class="lgf"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}" aria-label="${ph}"><button type="button" class="lgeye" aria-label="${T("Show password","পাসওয়ার্ড দেখুন")}" onclick="const i=document.getElementById('${id}');i.type=i.type=='password'?'text':'password'">${eye}</button></div>`}
+let box=null,msg0="";
+function shell(inner){if(!box){box=document.createElement("div");box.id="lgw";document.body.appendChild(box)}document.documentElement.classList.add("lgon");box.innerHTML=`<div class="lgc">${inner}</div>`}
+function close(){document.documentElement.classList.remove("lgon");if(box){box.remove();box=null}}
+function langBtn(){return`<button type="button" class="lgl" onclick="ulabSetLang(document.documentElement.lang.startsWith('bn')?'en':'bn');setTimeout(()=>ulabAuth.redraw(),30)">${bn()?"English":"বাংলা"}</button>`}
+let view="login";
+function login(msg){view="login";const s=store.get();shell(`${langBtn()}<img class="lgo" src="${logo()}" alt=""><h1>ULAB SMART LIBRARY</h1><p class="lgs">${T("Sign in with your ULAB e-mail","আপনার ইউল্যাব ইমেইল দিয়ে লগইন করুন")}</p>
+ <form id="lgform" autocomplete="on" novalidate><input id="lge" type="email" inputmode="email" autocomplete="username" placeholder="name@ulab.edu.bd" aria-label="${T("ULAB e-mail","ইউল্যাব ইমেইল")}" value="${(s&&s.email)||""}">
+ ${pw("lgp",T("Password","পাসওয়ার্ড"),"current-password")}<p class="lgm" role="alert">${msg||""}</p><button class="lgsub" type="submit">${T("Sign in","লগইন")}</button></form>
+ <p class="lgh">${T("First time? Use the password given by the library, then set your own.","প্রথমবার? লাইব্রেরির দেওয়া পাসওয়ার্ড দিয়ে ঢুকে নিজের পাসওয়ার্ড ঠিক করে নিন।")}<br>${T("Forgot your password? Call the HelpDesk:","পাসওয়ার্ড ভুলে গেলে হেল্পডেস্কে কল করুন:")} <a href="tel:01313015459">01313 015 459</a></p>`);
+ const f=document.getElementById("lgform");f.onsubmit=async e=>{e.preventDefault();const m=box.querySelector(".lgm"),b=box.querySelector(".lgsub");
+  const email=document.getElementById("lge").value.trim().toLowerCase(),p=document.getElementById("lgp").value;
+  if(!email.endsWith(DOM)||!/^[a-z0-9._%+-]+@ulab\.edu\.bd$/.test(email)){m.textContent=em("bad_email");return}if(!p){m.textContent=T("Please enter your password.","পাসওয়ার্ড দিন।");return}
+  b.disabled=true;b.textContent=T("Signing in…","লগইন হচ্ছে…");m.textContent="";const r=await call({action:"login",email,password:p});b.disabled=false;b.textContent=T("Sign in","লগইন");
+  if(!r.ok){m.textContent=em(r.error);return}store.set({email,token:r.token,at:Date.now()});if(r.mustChange)change(true,p);else close()}}
+function change(first,oldp,msg){view="change";shell(`${langBtn()}<img class="lgo" src="${logo()}" alt=""><h1>${T("Set your password","নিজের পাসওয়ার্ড ঠিক করুন")}</h1>
+ <p class="lgs">${first?T("You signed in with the default password. Please choose your own password now.","আপনি সাধারণ পাসওয়ার্ড দিয়ে ঢুকেছেন। এখন নিজের একটি পাসওয়ার্ড ঠিক করে নিন।"):T("Change the password of","পাসওয়ার্ড পরিবর্তন:")+" "+((store.get()||{}).email||"")}</p>
+ <form id="lgform" novalidate>${first?"":pw("lgo1",T("Current password","বর্তমান পাসওয়ার্ড"),"current-password")}${pw("lgn1",T("New password (6+ characters)","নতুন পাসওয়ার্ড (৬+ অক্ষর)"),"new-password")}${pw("lgn2",T("New password again","নতুন পাসওয়ার্ড আবার"),"new-password")}
+ <p class="lgm" role="alert">${msg||""}</p><button class="lgsub" type="submit">${T("Save password","পাসওয়ার্ড সংরক্ষণ")}</button></form><button type="button" class="lgk" onclick="ulabAuth.close()">${first?T("Later","পরে করব"):T("Cancel","বাতিল")}</button>`);
+ document.getElementById("lgform").onsubmit=async e=>{e.preventDefault();const m=box.querySelector(".lgm"),b=box.querySelector(".lgsub"),s=store.get();if(!s)return login();
+  const o=first?oldp:document.getElementById("lgo1").value,n1=document.getElementById("lgn1").value,n2=document.getElementById("lgn2").value;
+  if(n1!==n2){m.textContent=em("nomatch");return}if(n1.length<6){m.textContent=em("weak");return}
+  b.disabled=true;const r=await call({action:"change",email:s.email,old:o,password:n1});b.disabled=false;
+  if(!r.ok){m.textContent=em(r.error);return}store.set({email:s.email,token:r.token,at:Date.now()});close();
+  try{const t=document.createElement("div");t.className="lgt";t.textContent=T("Your new password is saved.","নতুন পাসওয়ার্ড সংরক্ষণ হয়েছে।");document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}catch(e){}}}
+function logout(){store.set(null);login(T("You have signed out.","আপনি লগআউট করেছেন।"))}
+window.ulabAuth={close,logout,change:()=>{if(store.get())change(false)},redraw(){if(!box)return;view=="change"?change(false):login()},user:()=>(store.get()||{}).email||"",
+ menu(r){const s=store.get();if(!s)return"";return r("🔑 "+T("Change password","পাসওয়ার্ড পরিবর্তন"),"ulabAuth.change()")+r("↪ "+T("Sign out","লগআউট")+" · "+s.email,"ulabAuth.logout()")}};
+/* start: wait for the opening animation, then ask for sign-in if needed; a saved sign-in is checked quietly when online */
+function start(){const s=store.get();if(!s){login();return}call({action:"check",email:s.email,token:s.token}).then(r=>{if(!r.ok&&r.error!="network"){store.set(null);login(em(r.error))}})}
+let tries=0;(function wait(){const sp=document.getElementById("splash");if(sp&&getComputedStyle(sp).display!="none"&&sp.isConnected&&tries++<40)return setTimeout(wait,250);start()})();
+})();
+</script>
+
 </body></html>
