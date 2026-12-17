@@ -1005,7 +1005,7 @@ function titlesFromHtml(h,re,max){const d=new DOMParser().parseFromString(h,"tex
 const newsFromHtml=h=>titlesFromHtml(h,/\/20\d\d\/\d\d\/\d\d\//,NEWS_MAX);
 const eventsFromHtml=h=>titlesFromHtml(h,/\/event\/[^\/?#]+/,EVENTS_MAX);
 /* v144: the library's own Apps Script (same web app as the sign-in) reads library.ulab.edu.bd pages for browsers; the APK reads them itself. */
-const READER_URL="https://script.google.com/macros/s/AKfycbwjDrItTZKiBtxNKDAG4TrMJeWnHsTAwerc3lidW2640EQ7aWvs-JMNGCi5Ciar3c-93A/exec";
+const READER_URL="https://script.google.com/macros/s/AKfycbyggE2jRqZaKucwIySJUB65LdSZSR6iQ6BCJ5p098T-NFxkI-8tbdyMfUPR9MG6dW1u/exec";
 const FEED_SRC=[u=>u,u=>(READER_URL&&!window.ULABNet)?READER_URL+"?page="+encodeURIComponent(u):null,u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),u=>"https://corsproxy.io/?url="+encodeURIComponent(u),u=>"https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(u)];
 async function feedGet(url){for(const f of FEED_SRC){let t=null;const fu=f(url);if(!fu)continue;const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);try{const r=await fetch(fu,{cache:"no-store",signal:c.signal});if(r.ok)t=await r.text()}catch(e){}finally{clearTimeout(to)}if(t&&t.length>200)return t}return null}
 function feedSave(k,L){try{localStorage.setItem(k,JSON.stringify({news:L,at:Date.now()}))}catch(e){}}
@@ -2155,7 +2155,7 @@ const D=window.draw;if(typeof D=="function")window.draw=draw=function(p){const r
 /* v143: sign-in for ULAB users. Accounts live in the library's Google Sheet (Apps Script web app below).
    Username = the user's ULAB e-mail (…@ulab.edu.bd); first password = the library's default; users change it themselves.
    While AUTH_URL is empty the app opens without sign-in. */
-const AUTH_URL="https://script.google.com/macros/s/AKfycbwjDrItTZKiBtxNKDAG4TrMJeWnHsTAwerc3lidW2640EQ7aWvs-JMNGCi5Ciar3c-93A/exec";
+const AUTH_URL="https://script.google.com/macros/s/AKfycbyggE2jRqZaKucwIySJUB65LdSZSR6iQ6BCJ5p098T-NFxkI-8tbdyMfUPR9MG6dW1u/exec";
 (function(){
 if(!AUTH_URL)return;
 const SK="ulab_session",DOM="@ulab.edu.bd";
